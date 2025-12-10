@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Правда или Действие — School Edition</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #333;
+  }
+
+  h1 {
+    font-size: 2em;
+    margin: 0.2em 0;
+  }
+
+  .welcome {
+    font-size: 1em;
+    max-width: 90%;
+    margin-bottom: 20px;
+    line-height: 1.4em;
+  }
+
+  .mode-buttons {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mode-buttons button {
+    padding: 10px 20px;
+    font-size: 1em;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background-color: #fcd34d;
+    color: #333;
+    flex: 1 1 30%;
+    min-width: 100px;
+  }
+
+  .mode-buttons button.active {
+    background-color: #a78bfa;
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+  }
+
+  .mode-buttons button:hover {
+    transform: scale(1.05);
+  }
+
+  #generate-btn {
+    padding: 15px 35px;
+    font-size: 1.2em;
+    border: none;
+    border-radius: 15px;
+    background-color: #34d399;
+    color: #fff;
+    cursor: pointer;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+    width: 80%;
+    max-width: 300px;
+  }
+
+  #generate-btn:hover {
+    transform: scale(1.05);
+  }
+
+  #card {
+    display: none;
+    width: 90%;
+    max-width: 500px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fef3c7, #fff7ed);
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.3s ease;
+    line-height: 1.4em;
+    word-wrap: break-word;
+  }
+
+  #card.show {
+    display: block;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .card-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .card-buttons button {
+    padding: 10px 20px;
+    font-size: 1em;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background-color: #f87171;
+    color: #fff;
+    flex: 1 1 40%;
+    min-width: 120px;
+    transition: all 0.2s ease;
+  }
+
+  .card-buttons button:hover {
+    transform: scale(1.05);
+  }
+
+  .author {
+    font-size: 0.85em;
+    margin-top: 20px;
+    color: #555;
+  }
+
+  @media (max-width: 500px) {
+    h1 {
+      font-size: 1.8em;
+    }
+    .welcome {
+      font-size: 0.95em;
+    }
+    #card {
+      font-size: 1.1em;
+      padding: 15px;
+    }
+    #generate-btn {
+      font-size: 1.1em;
+      padding: 12px 25px;
+    }
+    .mode-buttons button, .card-buttons button {
+      font-size: 0.95em;
+      padding: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Правда или Действие — School Edition</h1>
+<div class="welcome">
+  Вас приветствует педагог-психолог Дмитриева Лаура!<br>
+  Добро пожаловать в игру. Выбери режим, нажми «Получить карточку» и весело проводи время с друзьями!
+</div>
+
+<div class="mode-buttons">
+  <button id="truth-btn">Правда</button>
+  <button id="action-btn">Действие</button>
+  <button id="random-btn">Рандом</button>
+</div>
+
+<button id="generate-btn">Получить карточку</button>
+
+<div id="card"></div>
+
+<div class="card-buttons">
+  <button id="next-btn">Следующая карточка</button>
+  <button id="back-btn">Вернуться назад</button>
+</div>
+
+<div class="author">Автор: Дмитриева Лаура, педагог-психолог</div>
+
+<script>
+const trivia = [
+"🤔 Какой самый странный факт о тебе?",
+"😂 Что тебя может рассмешить за 3 секунды?",
+"💪 Твоя суперсила среди друзей?",
+"🌀 Какую привычку ты бы хотел убрать из своей жизни?",
+"😄 Кто чаще всего поднимает настроение?",
+"🎲 Кто самый непредсказуемый в хорошем смысле?",
+"🤣 С кем у тебя самые смешные воспоминания из школы?",
+"⭐ За что можно уважать наших ребят?",
+"👥 Кого бы ты взял с собой в команду?",
+"🔄 С кем ты бы хотел провести один день, поменявшись ролями?",
+"🙄 Какую фразу тебя бесит слышать в школе?",
+"🧭 Кто самый честный среди твоих друзей?",
+"❌ Если бы ты мог удалить одно школьное правило — какое?",
+"🚫 Что ты точно никогда не сделаешь?",
+"💬 Чего тебе иногда не хватает от людей?",
+"🌟 Выбери: быть известным или богатым?",
+"📵 Что выберешь: сутки без телефона или сутки без сладкого?",
+"🎭 Твой скрытый талант?",
+"🐸 Какой мем описывает твой характер?",
+"🎧 Какая песня — твой личный саундтрек?",
+"👻 Какой самый странный страх у тебя был в детстве?",
+"📚 Какой предмет в школе ты бы сделал необязательным?",
+"🎬 Если бы ты стал героем сериала, кто бы ты был?",
+"🛠 Какой навык ты мечтаешь прокачать?",
+"🤝 Какое качество ты больше всего ценишь в людях?",
+"🔁 Какой у тебя самый частый «странный» ритуал?",
+"🕰 Если бы ты мог заморозить один момент жизни — какой?",
+"🗣 Какое слово ты говоришь чаще всего?",
+"🎇 Кто из ребят умеет удивлять?",
+"🔥 Что тебя мотивирует в сложные дни?",
+"🧑‍💼 Если бы у тебя был личный помощник, что бы ты ему поручил?",
+"🦸 Какой супергерой тебе ближе всего по характеру?",
+"🎥 Какой фильм ты можешь пересматривать бесконечно?",
+"🤳 Какая школьная ситуация могла бы стать мемом?",
+"😊 Какая фраза всегда поднимает тебе настроение?",
+"🎯 Какое качество люди в тебе часто недооценивают?",
+"🧪 Если бы ты мог добавить новый школьный предмет — что бы это было?",
+"😆 Какая привычка друзей тебя смешит?",
+"👨‍🏫 Если бы ты стал учителем на один урок, что бы сделал?",
+"🌅 Что для тебя выглядит как «идеальный день»?",
+"🎈 Что ты всегда делаешь, чтобы поднять себе настроение?",
+"🎶 Какая песня мгновенно заставляет тебя двигаться?",
+"💝 Какой комплимент тебе запомнился навсегда?",
+"🏫 Что ты бы хотел изменить в школьной жизни?",
+"🔤 Какие три слова описывают тебя лучше всего?",
+"🎨 Какое твоё хобби мало кто знает?",
+"🌄 Как ты хотел бы провести выходные?",
+"🏆 Что ты можешь делать лучше большинства?",
+"📬 Какой вопрос ты бы хотел задать будущему себе?",
+"🧩 Что для тебя самое сложное — начать, продолжить или закончить?"
+];
+
+const actions = [
+"😹 Скажи самую смешную фразу, которая приходит тебе в голову.",
+"😫 Изобрази эмоцию «понедельник утром».",
+"✋ Покажи жест, который описывает твой характер.",
+"🌼 Скажи комплимент человеку, которого редко отмечают.",
+"🎤 Скажи рандомный совет, будто ты блогер.",
+"🤗 Назови одноклассника, который умеет поддержать.",
+"👍 Выбери человека и скажи, за что он крут.",
+"🔍 Найди кого-то, кто разделяет твои взгляды.",
+"💛 Скажи трём людям по одному короткому доброму слову.",
+"🧩 Расскажи один факт о себе, который мало кто знает.",
+"⏱ За 10 секунд назови три своих желания.",
+"📝 Придумай слоган для вашего класса.",
+"🕵️ Придумай кодовое слово для друзей.",
+"🤘 Покажи любимый жест или знак рукой.",
+"🔁 Выбери человека — пусть он скажет рандомный факт о тебе.",
+"😵 Изобрази эмоцию «когда не можешь найти телефон».",
+"🎬 Скажи фразу, которой бы начал своё YouTube-видео.",
+"🌟 Похвали человека справа одним словом.",
+"💼 Назови три вещи, которые делают вас классной командой.",
+"😊 Покажи жест «я сегодня в хорошем настроении».",
+"📣 Сделай мини-рекламу любого предмета (20 секунд).",
+"🎵 Назови трек, который всегда поднимает тебе настроение.",
+"💬 Скажи человеку напротив мотивационную фразу.",
+"🥳 Изобрази «радость, когда отменили урок».",
+"📩 Придумай сообщение, которое ты бы прислал всей команде.",
+"🧠 Предложи одно новое правило, которое сделало бы школу лучше.",
+"🎉 Назови человека, который умеет делать атмосферу.",
+"🙏 Скажи три вещи, за которые ты благодарен сегодня.",
+"🤫 Придумай «секретный жест» вашего класса.",
+"🦸‍♂️ Покажи, как бы ты выглядел как супергерой.",
+"👀 Найди человека, у которого сейчас такая же эмоция, как у тебя.",
+"😂 Скажи любой смешной или странный факт из своей жизни.",
+"⚡ За 15 секунд придумай название вашей команды.",
+"🌱 Похвали самого тихого человека в классе.",
+"🤝 Скажи человеку слева короткую фразу-поддержку.",
+"🧿 Придумай эмодзи, которое описывает ваш класс (словами).",
+"😌 Изобрази эмоцию «когда выходной».",
+"🌈 Назови три вещи, которые тебе сейчас нравятся в себе.",
+"🕺 Предложи действие, которое все смогут выполнить прямо сейчас.",
+"🛡 Придумай фразу, которую можно сделать девизом класса.",
+"💃 Докажи жестами, что ты — «человек настроения».",
+"🌤 Скажи человеку, который самый спокойный, что в нём есть классного.",
+"🎁 Придумай короткое пожелание для всей группы.",
+"✨ Изобрази образ «я сегодня звезда».",
+"🎧 Найди кого-то, у кого похожие вкусы в музыке."
+];
+
+let mode = 'random';
+
+document.getElementById('truth-btn').onclick = () => setMode('truth');
+document.getElementById('action-btn').onclick = () => setMode('action');
+document.getElementById('random-btn').onclick = () => setMode('random');
+
+function setMode(selectedMode) {
+  mode = selectedMode;
+  document.querySelectorAll('.mode-buttons button').forEach(btn => btn.classList.remove('active'));
+  if (selectedMode === 'truth') document.getElementById('truth-btn').classList.add('active');
+  if (selectedMode === 'action') document.getElementById('action-btn').classList.add('active');
+  if (selectedMode === 'random') document.getElementById('random-btn').classList.add('active');
+}
+
+function getRandomCard() {
+  let list;
+  if (mode === 'truth') list = trivia;
+  else if (mode === 'action') list = actions;
+  else list = trivia.concat(actions);
+
+  const item = list[Math.floor(Math.random() * list.length)];
+  const card = document.getElementById('card');
+  card.textContent = item;
+  card.classList.add('show');
+}
+
+document.getElementById('generate-btn').onclick = getRandomCard;
+document.getElementById('next-btn').onclick = getRandomCard;
+document.getElementById('back-btn').onclick = () => {
+  document.getElementById('card').classList.remove('show');
+};
+</script>
+
+</body>
+</html>
